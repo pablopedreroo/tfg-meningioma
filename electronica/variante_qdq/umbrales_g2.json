@@ -1,0 +1,73 @@
+{
+ "nombres": [
+  "/encoder/stages.1/stages.1.0/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/encoder/stages.2/stages.2.0/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/encoder/stages.4/stages.4.0/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/encoder/stages.5/stages.5.0/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/decoder/stages.1/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/decoder/stages.2/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/decoder/stages.4/convs/convs.0/all_modules/conv/Conv_output_0"
+ ],
+ "objetivo": [
+  "/encoder/stages.0/stages.0.0/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/encoder/stages.0/stages.0.0/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/encoder/stages.1/stages.1.0/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/encoder/stages.1/stages.1.0/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/encoder/stages.2/stages.2.0/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/encoder/stages.2/stages.2.0/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/encoder/stages.3/stages.3.0/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/encoder/stages.3/stages.3.0/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/encoder/stages.4/stages.4.0/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/encoder/stages.4/stages.4.0/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/encoder/stages.5/stages.5.0/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/encoder/stages.5/stages.5.0/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/decoder/stages.0/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/decoder/stages.0/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/decoder/stages.1/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/decoder/stages.1/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/decoder/stages.2/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/decoder/stages.2/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/decoder/stages.3/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/decoder/stages.3/convs/convs.1/all_modules/conv/Conv_output_0",
+  "/decoder/stages.4/convs/convs.0/all_modules/conv/Conv_output_0",
+  "/decoder/stages.4/convs/convs.1/all_modules/conv/Conv_output_0"
+ ],
+ "validacion_modelopt": {
+  "/decoder/stages.3/convs/convs.0/all_modules/nonlin/LeakyRelu_output_0": 0.036164186894893646,
+  "/decoder/stages.3/convs/convs.1/all_modules/nonlin/LeakyRelu_output_0": 0.3375670909881592,
+  "/decoder/stages.4/convs/convs.0/all_modules/nonlin/LeakyRelu_output_0": 0.05352390557527542,
+  "/decoder/stages.4/convs/convs.1/all_modules/nonlin/LeakyRelu_output_0": 0.1191357895731926
+ },
+ "umbrales": {
+  "asimetrico": {
+   "/encoder/stages.1/stages.1.0/convs/convs.0/all_modules/conv/Conv_output_0": [
+    -168.3844451904297,
+    131.88320922851562
+   ],
+   "/encoder/stages.2/stages.2.0/convs/convs.1/all_modules/conv/Conv_output_0": [
+    -56.518348693847656,
+    57.31437683105469
+   ],
+   "/encoder/stages.4/stages.4.0/convs/convs.0/all_modules/conv/Conv_output_0": [
+    -8.57002067565918,
+    8.703927993774414
+   ],
+   "/encoder/stages.5/stages.5.0/convs/convs.1/all_modules/conv/Conv_output_0": [
+    -3.949387550354004,
+    4.011096477508545
+   ],
+   "/decoder/stages.1/convs/convs.0/all_modules/conv/Conv_output_0": [
+    -21.59231185913086,
+    21.92969512939453
+   ],
+   "/decoder/stages.2/convs/convs.1/all_modules/conv/Conv_output_0": [
+    -49.4993782043457,
+    74.068115234375
+   ],
+   "/decoder/stages.4/convs/convs.0/all_modules/conv/Conv_output_0": [
+    -137.29531860351562,
+    139.4405975341797
+   ]
+  }
+ }
+}

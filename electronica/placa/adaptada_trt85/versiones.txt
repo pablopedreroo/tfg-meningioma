@@ -1,0 +1,24 @@
+# fecha: 2026-11-10T18:39:02+01:00
+# R35 (release), REVISION: 5.0, GCID: 35550185, BOARD: t186ref, EABI: aarch64, DATE: Tue Feb 20 04:46:31 UTC 2024
+Linux pablo-desktop 5.10.192-tegra #1 SMP PREEMPT Mon Feb 19 20:19:53 PST 2024 aarch64 aarch64 aarch64 GNU/Linux
+Ubuntu 20.04.6 LTS
+cuda-toolkit-11-4 11.4.19-1
+libcudnn8 8.6.0.166-1+cuda11.4
+libnvinfer8 8.5.2-1+cuda11.4
+nvidia-jetpack 5.1.3-b29
+nvidia-tensorrt 5.1.3-b29
+tensorrt 8.5.2.2-1+cuda11.4
+Build cuda_11.4.r11.4/compiler.31964100_0
+python 3.8.10 | tensorrt 8.5.2.2 | numpy 1.17.4 | scipy 1.3.3 | pycuda (2024, 1, 2)
+
+              total        used        free      shared  buff/cache   available
+Mem:           7451        3200        3213           5        1036        4051
+Swap:         11917        1199       10717
+NAME       TYPE      SIZE   USED PRIO
+/dev/zram0 partition 621M 201,7M    5
+/dev/zram1 partition 621M 201,1M    5
+/dev/zram2 partition 621M 197,2M    5
+/dev/zram3 partition 621M 200,8M    5
+/dev/zram4 partition 621M 197,2M    5
+/dev/zram5 partition 621M 201,7M    5
+/swapfile  file        8G     0B   -2

@@ -1,0 +1,107 @@
+diff -ru -x __pycache__ jetson_original/03a_calibrar_implicito.py jetson/03a_calibrar_implicito.py
+--- jetson_original/03a_calibrar_implicito.py	2026-09-29 23:58:26.000000000 +0200
++++ jetson/03a_calibrar_implicito.py	2026-11-10 01:03:34.974249051 +0100
+@@ -45,7 +45,10 @@
+     import pycuda.driver as cuda
+     import pycuda.autoinit  # noqa: F401
+ 
+-    datos = np.ascontiguousarray(np.load(args.calib).astype(np.float32))
++    # [Jetson 8 GB] mmap: no cargar los 315 MB en RAM (la GPU comparte esa RAM). Mismos datos, mismo orden.
++    datos = np.load(args.calib, mmap_mode="r")
++    if datos.dtype != np.float32:
++        datos = np.ascontiguousarray(datos.astype(np.float32))
+     log("TensorRT %s | calibracion: %s" % (trt.__version__, datos.shape))
+     forma = (1,) + tuple(datos.shape[1:])
+ 
+@@ -79,7 +82,8 @@
+ 
+     logger = trt.Logger(trt.Logger.WARNING)
+     builder = trt.Builder(logger)
+-    network = builder.create_network(0)
++    # [TRT 8.5] el parser ONNX exige red con batch explicito; en TRT 10 es el unico modo y basta con 0
++    network = builder.create_network(1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH))
+     parser = trt.OnnxParser(network, logger)
+     with open(args.onnx, "rb") as f:
+         if not parser.parse(f.read()):
+@@ -95,6 +99,12 @@
+     perfil.set_shape(args.entrada, forma, forma, forma)
+     config.add_optimization_profile(perfil)
+     config.set_calibration_profile(perfil)
++    # [TRT 8.5 / Jetson 8 GB] sin tacticas cuDNN/cuBLAS/cuBLASLt (como el defecto de TRT 10): con CUDA 11.4
++    # cargan todos sus kernels en memoria y la GPU se queda sin memoria. Igual en los 4 motores de 03.
++    fuentes = config.get_tactic_sources()
++    for t in (trt.TacticSource.CUBLAS, trt.TacticSource.CUBLAS_LT, trt.TacticSource.CUDNN):
++        fuentes &= ~(1 << int(t))
++    config.set_tactic_sources(fuentes)
+     config.int8_calibrator = Calibrador()
+ 
+     os.makedirs(os.path.dirname(os.path.abspath(args.cache)) or ".", exist_ok=True)
+diff -ru -x __pycache__ jetson_original/03_construir_y_auditar.py jetson/03_construir_y_auditar.py
+--- jetson_original/03_construir_y_auditar.py	2026-10-21 11:00:58.000000000 +0200
++++ jetson/03_construir_y_auditar.py	2026-11-10 02:55:30.752685712 +0100
+@@ -85,6 +85,15 @@
+         for k, v in ly.items():
+             if "precision" in k.lower():
+                 prec = str(v); break
++        if prec is None:
++            # [TRT 8.5] el JSON de capas no trae campo de precision: se toma el tipo de dato de la
++            # primera entrada (en el que calcula el kernel), p. ej. "Row major linear Int8 format"
++            ios = ly.get("Inputs") or ly.get("Outputs") or []
++            fmt = str(ios[0].get("Format/Datatype", "")) if ios and isinstance(ios[0], dict) else ""
++            for clave, p_ in (("int8", "INT8"), ("fp16", "FP16"), ("half", "FP16"),
++                              ("fp32", "FP32"), ("float", "FP32")):
++                if clave in fmt.lower():
++                    prec = p_; break
+         prec = (prec or "DESCONOCIDA").upper().replace("KINT8", "INT8") \
+                                               .replace("KHALF", "FP16") \
+                                               .replace("KFLOAT", "FP32")
+@@ -112,6 +121,8 @@
+     ap.add_argument("--workdir", default="./motores")
+     ap.add_argument("--trtexec", default=shutil.which("trtexec") or "/usr/src/tensorrt/bin/trtexec")
+     ap.add_argument("--iteraciones", type=int, default=50)
++    ap.add_argument("--solo_auditar", action="store_true",
++                    help="[anadido en la Jetson] no compilar: reutilizar motores, log_*.txt y capas_*.json ya generados")
+     args = ap.parse_args()
+ 
+     assert os.path.exists(args.onnx_fp32), "No existe " + args.onnx_fp32
+@@ -126,7 +137,10 @@
+     shp = "input:" + "x".join(str(v) for v in forma)
+     log("forma de entrada: " + shp)
+     base = ["--profilingVerbosity=detailed", "--dumpLayerInfo", "--shapes=" + shp,
+-            "--iterations=%d" % args.iteraciones]
++            "--iterations=%d" % args.iteraciones,
++            # [TRT 8.5 / Jetson 8 GB] sin cuDNN/cuBLAS/cuBLASLt, igual que el defecto de TRT 10 y que 03a:
++            # con CUDA 11.4 cargan todos sus kernels y la compilacion se queda sin memoria. Igual en los 4 motores.
++            "--tacticSources=-CUDNN,-CUBLAS,-CUBLAS_LT"]
+ 
+     configs = [
+         ("fp32", args.onnx_fp32, []),
+@@ -152,7 +166,14 @@
+         capas = os.path.join(W, "capas_%s.json" % nombre)
+         cmd = [args.trtexec, "--onnx=" + onnx, "--saveEngine=" + motor,
+                "--exportLayerInfo=" + capas] + base + extra
+-        txt, rc = run(cmd, os.path.join(W, "log_%s.txt" % nombre))
++        flog = os.path.join(W, "log_%s.txt" % nombre)
++        if args.solo_auditar and os.path.exists(flog) and os.path.exists(capas):
++            # [anadido en la Jetson] se reutiliza el log de trtexec de la compilacion ya hecha
++            txt = open(flog).read()
++            rc = 0 if ("PASSED" in txt and os.path.exists(motor)) else 1
++            log("solo auditoria: reutilizo %s" % flog)
++        else:
++            txt, rc = run(cmd, flog)
+         r = dict(ok=(rc == 0), motor=motor,
+                  tam_MB=round(os.path.getsize(motor) / 1e6, 2) if os.path.exists(motor) else None,
+                  latencia_ms=latencia_mediana(txt), qps=throughput(txt),
+diff -ru -x __pycache__ jetson_original/05_inferir_y_cronometrar.py jetson/05_inferir_y_cronometrar.py
+--- jetson_original/05_inferir_y_cronometrar.py	2026-10-21 10:49:20.000000000 +0200
++++ jetson/05_inferir_y_cronometrar.py	2026-11-10 18:15:23.646671295 +0100
+@@ -134,6 +134,9 @@
+         self.trt, self.cuda = trt, cuda
+ 
+         logger = trt.Logger(trt.Logger.WARNING)
++        # [TRT 8.5] InstanceNorm va como plugin (InstanceNormalization_TRT): hay que registrar los
++        # plugins antes de deserializar (trtexec lo hace solo; en TRT 10 es capa nativa)
++        trt.init_libnvinfer_plugins(logger, "")
+         with open(ruta_engine, "rb") as f, trt.Runtime(logger) as rt:
+             self.engine = rt.deserialize_cuda_engine(f.read())
+         assert self.engine is not None, "No pude deserializar el motor: " + ruta_engine
